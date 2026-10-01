@@ -28,12 +28,14 @@ int main() {
 
     // request_line and method
     printf("Reading %zd bytes...\n\n", bytes_length);
+    printf("...RequestLine...\n");
     printf(
-        "Sender Request:\nMethod: %s\nPath: %s\nVersion: %s\n", 
+        "Method: %s\nPath: %s\nVersion: %s\n", 
         http_request.method, http_request.path, http_request.version
     );
 
     // headers info
+    printf("\n...Header Info...\n");
     for (int i = 0; i < header_count; i++) {
         printf("%s: %s\n", header[i].name, header[i].value);
     }
@@ -53,7 +55,7 @@ int main() {
         0
     );
 
-    printf("\nSent %zd bytes\n", bytes_sent);
+    printf("\nReturned %zd bytes\n\n", bytes_sent);
 
     return 0;
 }
