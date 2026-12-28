@@ -10,7 +10,7 @@ $(TARGET): $(SRC) $(HDR)
 	$(CC) $(CFLAGS) -o $@ $(SRC)
 
 test: $(TARGET)
-	sh tests/run.sh
+	bash tests/run.sh
 
 clean:
 	rm -f $(TARGET)
