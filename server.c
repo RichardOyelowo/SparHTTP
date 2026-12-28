@@ -1,52 +1,47 @@
-#include <stdio.h>
-#include <unistd.h>
 #include <arpa/inet.h>
-#include <sys/socket.h>
+#include <errno.h>
 #include <netinet/in.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#include "server.h"
 
-#define PORT 41783
-#define ADDRESS "127.0.0.1"
-#define BACKLOG 10
+#define BACKLOG 16
 
-
-int create_server() {
-    printf("Creating server socket...\n\n");
-    
-    int server_socket = socket(AF_INET, SOCK_STREAM, 0);
-    struct sockaddr_in server_address;
-    socklen_t address_length = sizeof(server_address);
-
-    server_address.sin_family = AF_INET;
-    server_address.sin_port =  htons(PORT);
-    inet_pton(AF_INET, ADDRESS, &server_address.sin_addr);
+int create_server(int port) {
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd < 0) {
+        perror("socket");
+        exit(1);
+    }
 
     int reuse = 1;
+    setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof reuse);
 
-    setsockopt(
-        server_socket,
-        SOL_SOCKET,
-        SO_REUSEADDR,
-        &reuse,
-        sizeof(reuse)
-    );
+    struct sockaddr_in addr;
+    memset(&addr, 0, sizeof addr);
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons((uint16_t)port);
+    inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr);
 
-    // validates binding action
-    if (bind(server_socket, (struct sockaddr *)&server_address, address_length) < 0)
-        printf("Binding Error Occurred\n");
-
-    // validates listening connection
-    if (listen(server_socket, BACKLOG) < 0)
-        printf("Listen Error Occurred\n");
-
-    return server_socket;
+    if (bind(fd, (struct sockaddr *)&addr, sizeof addr) < 0) {
+        perror("bind");
+        exit(1);
+    }
+    if (listen(fd, BACKLOG) < 0) {
+        perror("listen");
+        exit(1);
+    }
+    return fd;
 }
 
 int accept_client(int server_socket) {
-    struct sockaddr_in client_address;
-    socklen_t address_length = sizeof(client_address);
-
-    return accept(server_socket, 
-                  (struct sockaddr *)&client_address, 
-                  &address_length
-    );
+    struct sockaddr_in client;
+    socklen_t len = sizeof client;
+    int fd = accept(server_socket, (struct sockaddr *)&client, &len);
+    if (fd < 0 && errno != EINTR)
+        perror("accept");
+    return fd;
 }
