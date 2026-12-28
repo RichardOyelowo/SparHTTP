@@ -43,7 +43,7 @@ make
 make test
 ```
 
-`tests/run.sh` starts the server on a random port and checks 28 things with `curl` and raw bytes over `/dev/tcp`: every route and status above, `Allow` on 405, byte-exact static files and content types, a 10 KiB echo round trip, both traversal forms, four kinds of malformed request, the 431 path, 30 back-to-back connections, and a clean exit on `SIGTERM`. CI runs the build with `-Werror` and the tests on Ubuntu and macOS.
+`tests/run.sh` starts the server on a random port and checks 28 things with `curl` and raw bytes over `/dev/tcp`: every route and status above, `Allow` on 405, byte-exact static files and content types, a 10 KiB echo round trip, both traversal forms, four kinds of malformed request, the 431 path, 30 back-to-back connections, and a clean exit on `SIGTERM`. CI runs the build with `-Werror` and the tests on Ubuntu; the same suite passes on macOS with clang.
 
 ## Files
 
